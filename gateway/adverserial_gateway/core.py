@@ -99,9 +99,17 @@ def canonical_model_id(model: str) -> str:
     if model in CANONICAL_MODELS:
         return model
     normalized = model.strip().lower()
+    if normalized in {"adverserial/cyberseek", "cyberseek"}:
+        return "adverserial/cyberseek"
+    if normalized == "adverserial/cyberglm":
+        return "adverserial/cyberglm"
+    if normalized in {"adverserial/cyberkimi", "cyberkimi"}:
+        return "adverserial/cyberkimi"
     if normalized == "cyberglm" or normalized.startswith("claude-"):
         return "lordx64/cyberglm"
-    raise ClientRequestError("Use a canonical confidential model ID: lordx64/cyberglm or lordx64/cyberkimi.")
+    raise ClientRequestError(
+        "Use a canonical confidential model ID: adverserial/cyberglm, adverserial/cyberkimi, or adverserial/cyberseek."
+    )
 
 
 @dataclass
@@ -109,7 +117,10 @@ class ProofCache:
     proof: VerifiedProof | None = None
 
     def fresh_for(self, model: str) -> bool:
-        return self.proof is not None and self.proof.model_id == model and self.proof.expires_epoch > int(time.time()) + 15
+        if self.proof is None or self.proof.expires_epoch <= int(time.time()) + 15:
+            return False
+        attested = getattr(self.proof, "attested_models", ()) or (self.proof.model_id,)
+        return self.proof.model_id == model or model in attested
 
 
 class Dispatcher:

@@ -11,10 +11,16 @@ export type RuntimePolicy = {
   receipt_keys: Record<string, JsonWebKey>;
   allowed_runtime: { minimum_gpu_count: number; tee: string[]; gpu_attestation: string[] };
 };
+const SHARED_POLICY_MODELS = new Set([
+  'adverserial/cyberseek',
+  'adverserial/cyberglm',
+  'adverserial/cyberkimi',
+]);
 export const validateRuntimePolicy = (value: unknown, modelId: string): RuntimePolicy => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing runtime policy.');
   const p = value as RuntimePolicy;
-  if (p.status !== 'active' || p.model_id !== modelId) throw new Error('No active runtime policy matches the selected model.');
+  const sharedMatch = SHARED_POLICY_MODELS.has(p.model_id) && SHARED_POLICY_MODELS.has(modelId);
+  if (p.status !== 'active' || (p.model_id !== modelId && !sharedMatch)) throw new Error('No active runtime policy matches the selected model.');
   for (const field of ['model_artifact_digest','runtime_image_digest','deployment_configuration_digest'] as const) {
     if (!/^sha256:[0-9a-f]{64}$/.test(p[field] ?? '')) throw new Error(`Runtime policy is missing ${field}.`);
   }

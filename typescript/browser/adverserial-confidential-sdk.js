@@ -32407,10 +32407,16 @@ ${pckCertChain}`;
   var MAX_PROBLEM_DETAILS_BYTES = 64 * 1024;
 
   // src/runtime-policy.ts
+  var SHARED_POLICY_MODELS = /* @__PURE__ */ new Set([
+    "adverserial/cyberseek",
+    "adverserial/cyberglm",
+    "adverserial/cyberkimi"
+  ]);
   var validateRuntimePolicy = (value, modelId) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Missing runtime policy.");
     const p = value;
-    if (p.status !== "active" || p.model_id !== modelId) throw new Error("No active runtime policy matches the selected model.");
+    const sharedMatch = SHARED_POLICY_MODELS.has(p.model_id) && SHARED_POLICY_MODELS.has(modelId);
+    if (p.status !== "active" || p.model_id !== modelId && !sharedMatch) throw new Error("No active runtime policy matches the selected model.");
     for (const field of ["model_artifact_digest", "runtime_image_digest", "deployment_configuration_digest"]) {
       if (!/^sha256:[0-9a-f]{64}$/.test(p[field] ?? "")) throw new Error(`Runtime policy is missing ${field}.`);
     }
@@ -32554,7 +32560,11 @@ ${pckCertChain}`;
       if (asNonEmptyString(claims.verdict) !== "verified") {
         throw new Error("The verifier did not accept the supplied hardware evidence.");
       }
-      if (asNonEmptyString(claims.model_id) !== options.expectedModelId) {
+      const rawAttested = Array.isArray(claims.attested_models) ? claims.attested_models : Array.isArray(evidence.workload?.attested_models) ? evidence.workload.attested_models : [];
+      const attestedModels = rawAttested.filter((m) => typeof m === "string" && m.trim().length > 0);
+      const claimModelId = asNonEmptyString(claims.model_id);
+      if (claimModelId && !attestedModels.includes(claimModelId)) attestedModels.unshift(claimModelId);
+      if (claimModelId !== options.expectedModelId && !attestedModels.includes(options.expectedModelId)) {
         throw new Error("The receipt model does not match the selected model.");
       }
       if (asNonEmptyString(claims.endpoint) !== expectedEndpoint) {
@@ -32641,6 +32651,7 @@ ${pckCertChain}`;
           expiresEpoch: expiresAt,
           nonce,
           modelId: options.expectedModelId,
+          attestedModels,
           endpoint: asNonEmptyString(claims.endpoint) ?? void 0,
           issuer: options.issuer,
           audience: options.audience,

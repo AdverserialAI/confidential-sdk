@@ -59,7 +59,12 @@ def protocol_bindings(request: Mapping[str, Any]) -> dict[str, Any]:
         raise EvidenceError("evidence nonce does not match verifier request")
     model = _need_string(request.get("model"), "model")
     workload = evidence.get("workload")
-    if not isinstance(workload, dict) or workload.get("model_id") != model:
+    attested_models = workload.get("attested_models") if isinstance(workload, dict) else None
+    model_matches = isinstance(workload, dict) and (
+        workload.get("model_id") == model
+        or (isinstance(attested_models, list) and model in attested_models)
+    )
+    if not model_matches:
         raise EvidenceError("evidence model does not match verifier request")
     _need_string(evidence.get("tdx_quote"), "tdx_quote")
     if evidence.get("tdx_event_log") in (None, ""):
