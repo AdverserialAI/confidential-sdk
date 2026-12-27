@@ -49,9 +49,11 @@ gateway makes the actual prompt path fail closed when runtime evidence or the
 final receipt does not validate.
 
 The profile pins Claude Code's interactive, background-agent, and small/fast
-roles to `lordx64/cyberglm`. The local gateway also normalizes Claude-family
-child model aliases before verification and entitlement issuance, so the
-attested runtime only ever receives the canonical model ID.
+roles to `adverserial/cyberglm` (with `adverserial/cyberkimi` mapped to Opus
+and `adverserial/cyberseek` available via `/model`). The local gateway also
+normalizes Claude-family child model aliases before verification and
+entitlement issuance, so the attested runtime only ever receives a canonical
+model ID.
 
 ## Codex
 
@@ -69,8 +71,9 @@ fallback for this provider.
 ## OpenCode and Hermes
 
 Merge the matching file into `~/.config/opencode/opencode.json` or
-`~/.hermes/config.yaml`. For OpenCode, select
-`adverserial/lordx64/cyberglm`; for Hermes run `/model cyberglm`.
+`~/.hermes/config.yaml`. For OpenCode, select `adverserial/cyberglm`,
+`adverserial/cyberkimi`, or `adverserial/cyberseek`; for Hermes run
+`/model adverserial/cyberglm`.
 
 ## Pi
 
@@ -78,7 +81,7 @@ Run the extension directly from the SDK checkout:
 
 ```sh
 pi --extension /absolute/path/to/confidential-sdk/plugins/pi/adverserial-confidential.ts \
-  --model adverserial-confidential/lordx64/cyberglm
+  --model adverserial-confidential/adverserial/cyberglm
 ```
 
 The Pi extension will not register its model until `adverserial-verify` has

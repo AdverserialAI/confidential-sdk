@@ -1,7 +1,9 @@
 # Pi confidential-inference extension
 
 This Pi extension runs a fresh `adverserial-verify` check before registering
-`adverserial-confidential/lordx64/cyberglm`. If the check fails, the model is
+all three canonical confidential models (`adverserial/cyberglm`,
+`adverserial/cyberkimi`, and `adverserial/cyberseek`) under the
+`adverserial-confidential` provider. If the check fails, the models are
 not registered. Once selected, Pi uses its normal OpenAI-compatible streaming
 and tool loop against the loopback gateway. The gateway obtains a one-use
 entitlement, verifies the live attestation and direct TLS binding, and accepts
@@ -23,7 +25,7 @@ Then launch Pi with the extension:
 
 ```sh
 pi --extension /absolute/path/to/confidential-sdk/plugins/pi/adverserial-confidential.ts \
-  --model adverserial-confidential/lordx64/cyberglm
+  --model adverserial-confidential/adverserial/cyberglm
 ```
 
 The extension runs its checked-in verifier bundle with Node by default. To

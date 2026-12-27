@@ -20,7 +20,7 @@ Then declare a model alias in `~/.hermes/config.yaml`:
 ```yaml
 model_aliases:
   cyberglm:
-    model: lordx64/cyberglm
+    model: adverserial/cyberglm
     provider: custom
     base_url: "http://127.0.0.1:8787/v1"
     key_env: ADVERSERIAL_API_KEY

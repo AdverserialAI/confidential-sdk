@@ -35,7 +35,7 @@ npm run build            # tsc; output is self-contained (SDK + shared + plugin)
 
 Merge [`../../profiles/opencode.jsonc`](../../profiles/opencode.jsonc) into
 `~/.config/opencode/opencode.json` after starting the local gateway. Select
-`adverserial/lordx64/cyberglm`. OpenCode uses normal OpenAI-compatible
+`adverserial/cyberglm`. OpenCode uses normal OpenAI-compatible
 streaming and function tools against `127.0.0.1`; the gateway sends only the
 resulting one-use entitlement and encrypted request to the runtime.
 
@@ -69,7 +69,7 @@ the verdict. Example tool output:
 ```
 ADVERSERIAL ATTESTATION: VERIFIED — UNPINNED (TOFU dev mode)
   endpoint  https://127.0.0.1:51234/v1
-  model     lordx64/cyberglm
+  model     adverserial/cyberglm
   policy    adverserial-policy/dev
   evidence  sha256:…
   receipt   kid=… digest=sha256:…
@@ -114,7 +114,7 @@ Use the adverserial_verify tool to run a fresh Adverserial attestation check
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `ADVERSERIAL_API_URL` | `https://api.adverserial.ai/v1` | Endpoint base URL |
-| `ADVERSERIAL_MODEL` | `lordx64/cyberglm` | Expected receipt `model_id` |
+| `ADVERSERIAL_MODEL` | `adverserial/cyberglm` | Expected receipt `model_id` |
 | `ADVERSERIAL_ISSUER` | `https://verify.adverserial.ai` | Expected receipt `iss` |
 | `ADVERSERIAL_AUDIENCE` | `https://chat.adverserial.ai` | Expected receipt `aud` |
 | `ADVERSERIAL_EXPECTED_ENDPOINT` | unset | Also pin the receipt `endpoint` claim |

@@ -90,7 +90,7 @@ Example output:
 ```
 ADVERSERIAL ATTESTATION: VERIFIED — UNPINNED (TOFU dev mode)
   endpoint  https://127.0.0.1:51234/v1
-  model     lordx64/cyberglm
+  model     adverserial/cyberglm
   policy    adverserial-policy/dev
   evidence  sha256:…
   receipt   kid=… digest=sha256:…
@@ -115,7 +115,7 @@ failed/unpinned verdict as verified.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `ADVERSERIAL_API_URL` | `https://api.adverserial.ai/v1` | Endpoint base URL |
-| `ADVERSERIAL_MODEL` | `lordx64/cyberglm` | Expected receipt `model_id` |
+| `ADVERSERIAL_MODEL` | `adverserial/cyberglm` | Expected receipt `model_id` |
 | `ADVERSERIAL_ISSUER` | `https://verify.adverserial.ai` | Expected receipt `iss` |
 | `ADVERSERIAL_AUDIENCE` | `https://chat.adverserial.ai` | Expected receipt `aud` |
 | `ADVERSERIAL_EXPECTED_ENDPOINT` | unset | Also pin the receipt `endpoint` claim |

@@ -99,14 +99,18 @@ def canonical_model_id(model: str) -> str:
     if model in CANONICAL_MODELS:
         return model
     normalized = model.strip().lower()
-    if normalized in {"adverserial/cyberseek", "cyberseek"}:
-        return "adverserial/cyberseek"
-    if normalized == "adverserial/cyberglm":
+    if normalized in CANONICAL_MODELS:
+        return normalized
+    if normalized == "cyberglm":
         return "adverserial/cyberglm"
-    if normalized in {"adverserial/cyberkimi", "cyberkimi"}:
+    if normalized == "cyberkimi":
         return "adverserial/cyberkimi"
-    if normalized == "cyberglm" or normalized.startswith("claude-"):
-        return "lordx64/cyberglm"
+    if normalized == "cyberseek":
+        return "adverserial/cyberseek"
+    if normalized.startswith("claude-"):
+        if "opus" in normalized or "fable" in normalized:
+            return "adverserial/cyberkimi"
+        return "adverserial/cyberglm"
     raise ClientRequestError(
         "Use a canonical confidential model ID: adverserial/cyberglm, adverserial/cyberkimi, or adverserial/cyberseek."
     )
