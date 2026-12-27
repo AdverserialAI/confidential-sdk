@@ -84,6 +84,8 @@ export type VerifiedProof = {
 	expiresEpoch: number;
 	nonce: string;
 	modelId: string;
+	/** All model IDs cryptographically attested on this endpoint. */
+	attestedModels?: string[];
 	endpoint?: string;
 	issuer: string;
 	audience: string;
@@ -122,6 +124,7 @@ type ReceiptClaims = {
 	exp?: unknown;
 	evidence_sha256?: unknown;
 	model_id?: unknown;
+	attested_models?: unknown;
 	model_digest?: unknown;
 	runtime_digest?: unknown;
 	endpoint?: unknown;
@@ -278,7 +281,15 @@ export const verifyEndpoint = async (
 		if (asNonEmptyString(claims.verdict) !== 'verified') {
 			throw new Error('The verifier did not accept the supplied hardware evidence.');
 		}
-		if (asNonEmptyString(claims.model_id) !== options.expectedModelId) {
+		const rawAttested = Array.isArray(claims.attested_models)
+			? claims.attested_models
+			: Array.isArray((evidence.workload as JsonRecord | undefined)?.attested_models)
+				? ((evidence.workload as JsonRecord).attested_models as unknown[])
+				: [];
+		const attestedModels = rawAttested.filter((m): m is string => typeof m === 'string' && m.trim().length > 0);
+		const claimModelId = asNonEmptyString(claims.model_id);
+		if (claimModelId && !attestedModels.includes(claimModelId)) attestedModels.unshift(claimModelId);
+		if (claimModelId !== options.expectedModelId && !attestedModels.includes(options.expectedModelId)) {
 			throw new Error('The receipt model does not match the selected model.');
 		}
 		if (asNonEmptyString(claims.endpoint) !== expectedEndpoint) {
@@ -383,6 +394,7 @@ export const verifyEndpoint = async (
 				expiresEpoch: expiresAt,
 				nonce,
 				modelId: options.expectedModelId,
+				attestedModels,
 				endpoint: asNonEmptyString(claims.endpoint) ?? undefined,
 				issuer: options.issuer,
 				audience: options.audience,

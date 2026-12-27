@@ -13,7 +13,13 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-CANONICAL_MODELS = frozenset({"lordx64/cyberglm", "lordx64/cyberkimi"})
+CANONICAL_MODELS = frozenset({
+    "adverserial/cyberseek",
+    "adverserial/cyberglm",
+    "adverserial/cyberkimi",
+    "lordx64/cyberglm",
+    "lordx64/cyberkimi",
+})
 
 
 class ConfigError(ValueError):

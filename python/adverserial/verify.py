@@ -34,6 +34,12 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 from urllib.parse import urlsplit
 
+_SHARED_POLICY_MODELS = frozenset({
+    "adverserial/cyberseek",
+    "adverserial/cyberglm",
+    "adverserial/cyberkimi",
+})
+
 from cryptography.exceptions import InvalidSignature
 
 from ._canonjson import evidence_digest as canonical_evidence_digest
@@ -103,6 +109,8 @@ class VerifiedProof:
     # the attestation receipt's kid). VerifiedSession uses it to verify WP-7
     # per-request receipts.
     receipt_jwk: Optional[Dict[str, Any]] = None
+    # All model IDs cryptographically attested on this single-CVM endpoint.
+    attested_models: Tuple[str, ...] = ()
     # Name/version of the independent verifier that accepted raw evidence.
     hardware_verifier: Optional[str] = None
     # RFC 9458 EHBP receiver configuration, validated from attested evidence.
@@ -237,7 +245,8 @@ def verify_endpoint(
         except Exception as exc:
             raise VerificationError("the approved runtime policy could not be loaded") from exc
     if policy is not None:
-        _expect(policy.get("status") == "active" and policy.get("model_id") == expected_model_id, "no active policy matches the selected model")
+        shared_policy = policy.get("model_id") in _SHARED_POLICY_MODELS and expected_model_id in _SHARED_POLICY_MODELS
+        _expect(policy.get("status") == "active" and (policy.get("model_id") == expected_model_id or shared_policy), "no active policy matches the selected model")
         workload = evidence.get("workload") or {}
         comparisons = [
             (claims.get("model_digest"), policy.get("model_artifact_digest"), "model digest"),
@@ -277,8 +286,16 @@ def verify_endpoint(
         claims.get("verdict") == "verified",
         "the verifier did not accept the supplied hardware evidence",
     )
+    raw_attested = claims.get("attested_models")
+    if not isinstance(raw_attested, list):
+        wl_raw = evidence.get("workload") if isinstance(evidence.get("workload"), dict) else {}
+        raw_attested = wl_raw.get("attested_models") if isinstance(wl_raw, dict) else None
+    attested_models = tuple(m for m in raw_attested if isinstance(m, str) and m) if isinstance(raw_attested, list) else ()
+    claim_model_id = claims.get("model_id")
+    if isinstance(claim_model_id, str) and claim_model_id and claim_model_id not in attested_models:
+        attested_models = (claim_model_id, *attested_models)
     _expect(
-        claims.get("model_id") == expected_model_id,
+        claim_model_id == expected_model_id or expected_model_id in attested_models,
         "the receipt model does not match the selected model",
     )
     if expected_endpoint is not None:
@@ -420,6 +437,7 @@ def verify_endpoint(
         compose_digest=workload.get("compose_digest") if isinstance(workload.get("compose_digest"), str) else None,
         attestation_state_digest=evidence.get("attestation_state_digest") if isinstance(evidence.get("attestation_state_digest"), str) else None,
         receipt_jwk=receipt_jwk,
+        attested_models=attested_models,
         hardware_verifier=hardware.verifier,
         ehbp_key_config=ehbp_key_config,
         ehbp_public_key_sha256=ehbp_public_key_sha256,
