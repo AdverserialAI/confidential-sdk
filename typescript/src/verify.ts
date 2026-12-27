@@ -50,7 +50,7 @@ export type HardwareEvidenceVerifier = (input: {
 export type VerifyEndpointOptions = {
 	/** Approved runtime identity, required by production integrations. */
 	expectedPolicy?: RuntimePolicy;
-	/** Expected receipt claim `model_id`, e.g. "lordx64/cyberglm". */
+	/** Expected receipt claim `model_id` (or member of `attested_models`), e.g. "adverserial/cyberglm". */
 	expectedModelId: string;
 	/** Pinned receipt verification keys: JWS header kid -> public JWK (P-256). */
 	trustedReceiptKeys: TrustedReceiptKeys;

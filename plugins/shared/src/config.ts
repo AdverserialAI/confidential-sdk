@@ -16,7 +16,7 @@ import { isAbsolute } from 'node:path';
 import type { TrustedReceiptKeys } from '../../../typescript/src/index.js';
 
 export const DEFAULT_BASE_URL = 'https://api.adverserial.ai/v1';
-export const DEFAULT_MODEL_ID = 'lordx64/cyberglm';
+export const DEFAULT_MODEL_ID = 'adverserial/cyberglm';
 export const DEFAULT_ISSUER = 'https://verify.adverserial.ai';
 export const DEFAULT_AUDIENCE = 'https://chat.adverserial.ai';
 export const KEYS_URL = 'https://verify.adverserial.ai';

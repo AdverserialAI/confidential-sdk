@@ -66,7 +66,7 @@ Two warnings matter when they appear:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `ADVERSERIAL_API_URL` | `https://api.adverserial.ai/v1` | Endpoint base URL |
-| `ADVERSERIAL_MODEL` | `lordx64/cyberglm` | Expected receipt `model_id` |
+| `ADVERSERIAL_MODEL` | `adverserial/cyberglm` | Expected receipt `model_id` |
 | `ADVERSERIAL_ISSUER` | `https://verify.adverserial.ai` | Expected receipt `iss` |
 | `ADVERSERIAL_AUDIENCE` | `https://chat.adverserial.ai` | Expected receipt `aud` |
 | `ADVERSERIAL_EXPECTED_ENDPOINT` | unset | Also pin the receipt `endpoint` claim |

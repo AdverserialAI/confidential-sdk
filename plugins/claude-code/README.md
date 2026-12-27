@@ -61,7 +61,7 @@ and text deltas. The gateway independently validates the fresh runtime proof
 before dispatch and the signed inference receipt before ending the stream.
 
 The profile also pins Claude Code's background and small/fast agent roles to
-`lordx64/cyberglm`. As a compatibility safeguard, the loopback gateway maps
+`adverserial/cyberglm`. As a compatibility safeguard, the loopback gateway maps
 only Claude-family child-model aliases to that canonical ID before it verifies
 the runtime or requests an entitlement; no alias reaches billing or the CVM.
 
@@ -120,7 +120,7 @@ every plugin update, and `settings.json` does not expand
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `ADVERSERIAL_API_URL` | `https://api.adverserial.ai/v1` | Endpoint base URL |
-| `ADVERSERIAL_MODEL` | `lordx64/cyberglm` | Expected receipt `model_id` |
+| `ADVERSERIAL_MODEL` | `adverserial/cyberglm` | Expected receipt `model_id` |
 | `ADVERSERIAL_ISSUER` | `https://verify.adverserial.ai` | Expected receipt `iss` |
 | `ADVERSERIAL_AUDIENCE` | `https://chat.adverserial.ai` | Expected receipt `aud` |
 | `ADVERSERIAL_EXPECTED_ENDPOINT` | unset | Also pin the receipt `endpoint` claim |

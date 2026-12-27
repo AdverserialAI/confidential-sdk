@@ -35,19 +35,21 @@ policy identifies a live production endpoint and the independent verifier is
 available.
 
 Configure an OpenAI client with `base_url=http://127.0.0.1:8787/v1`, your
-normal Adverserial API key, and canonical model IDs only. The gateway in this repository accepts
-`lordx64/cyberglm` or `lordx64/cyberkimi`; production serves
-`adverserial/cyberseek`, which only the kit's gateway accepts.
+normal Adverserial API key, and canonical model IDs only:
+`adverserial/cyberglm` (fast default), `adverserial/cyberkimi` (frontier), or
+`adverserial/cyberseek` (ultra-low-cost). All three are exposed via
+`GET /v1/models` and `GET /v1/models/{id}` with live confidential pricing.
 
 ## Supported coding-agent protocols
 
-It handles OpenAI Chat Completions, Anthropic Messages, and OpenAI Responses,
+It handles OpenAI Chat Completions, Anthropic Messages (including `POST /v1/messages/count_tokens`), and OpenAI Responses,
 including receipt-verified SSE and structured function calls. Each adapter
 converts locally to a canonical OpenAI-compatible request, then follows the
 same attestation → entitlement → pinned direct-TLS → signed-receipt path:
 
+- Model catalog: `GET /v1/models`, `GET /v1/models/{id}`
 - OpenAI: `POST /v1/chat/completions`
-- Claude-compatible clients: `POST /v1/messages`
+- Claude-compatible clients: `POST /v1/messages`, `POST /v1/messages/count_tokens`
 - Codex-compatible clients: `POST /v1/responses`
 
 Function definitions, function calls, function call outputs, and streamed

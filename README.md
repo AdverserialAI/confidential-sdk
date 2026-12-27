@@ -1,28 +1,20 @@
-# Adverserial confidential SDK
+# Adverserial Confidential SDK
 
-> **Out of date against production — use the kit for a working client.**
-> This repository was last changed on 2026-10-29. The maintained copy of the
-> gateway, the Python and TypeScript libraries, the plugins and the harness
-> profiles ships inside
-> **[adverserial-confidential-kit](https://github.com/AdverserialAI/adverserial-confidential-kit)**
-> (under `resources/`), which is what `ack` installs. What differs here:
->
-> - Defaults, examples and the gateway's allow-list name `lordx64/cyberglm`
->   and `lordx64/cyberkimi`. Production serves `adverserial/cyberseek`, which
->   the gateway in this repository rejects as an unknown model.
-> - CI tests against an `attest-proxy` commit from October 2026. Production
->   runs `v0.1.0-rc.33`, whose receipt, meter and EHBP keys are generated
->   inside the confidential VM (see "Trusted receipt keys" below).
-> - No release has been tagged or published from this repository; the
->   packages are not on npm or PyPI. Install from source.
->
-> Nothing has been removed. The protocol description below is still the one
-> the proxy implements.
+Client-side verification SDK, standalone local gateway, and coding-harness plugins for **Adverserial confidential-inference endpoints** ([attest-proxy `v0.1.0-rc.34`](https://github.com/AdverserialAI/attest-proxy)).
 
-Client-side verification SDK for **Adverserial confidential-inference
-endpoints** ([attest-proxy](https://github.com/AdverserialAI/attest-proxy)). Verify an endpoint's
-attestation, then send inference bodies with the quote-bound RFC 9180/RFC
-9458 EHBP key configuration. Two implementations, one protocol:
+## Production Confidential Models (Text Only)
+
+All three models share a single hardware-attested Intel TDX gateway enclave (`https://api.adverserial.ai/v1`) issuing multi-model ES256 signed receipts verified against the Sigstore/Rekor-signed policy (`https://verify.adverserial.ai/policies/production.json`) and audited every 15 minutes at `https://verify.adverserial.ai/audit/latest.json`:
+
+| Canonical Model ID | Role | Confidential Enclave | Context / Output | Input / 1M | Output / 1M | Cache Read / 1M |
+| --- | --- | --- | --- | --- | --- | --- |
+| `adverserial/cyberglm` | **Default** (coding harnesses) | Intel TDX + 4× NVIDIA CC GPUs | 1M / 64K | `$2.10` | `$6.60` | `$0.39` |
+| `adverserial/cyberkimi` | Frontier reasoning | Intel TDX + 8× NVIDIA CC GPUs | 1M / 64K | `$3.00` | `$15.00` | `$0.30` |
+| `adverserial/cyberseek` | Ultra-low-cost chat & API | Intel TDX + 2× NVIDIA CC GPUs | 1M / 64K | `$0.45` | `$1.80` | `$0.015` |
+
+> Looking for a turnkey CLI or desktop UI? Use **[ACK (`adverserial-confidential-kit`)](https://github.com/AdverserialAI/adverserial-confidential-kit)** or **[ACK Tunnel](https://github.com/AdverserialAI/ack-tunnel)** (macOS, Windows, Linux).
+
+Verify an endpoint's attestation, then send inference bodies with the quote-bound RFC 9180/RFC 9458 EHBP key configuration. Two implementations, one protocol:
 
 - [`python/`](python/) — package `adverserial` (stdlib + `cryptography`;
   no `requests`/`openai` dependencies). Full verification **plus TLS SPKI

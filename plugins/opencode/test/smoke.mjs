@@ -52,7 +52,7 @@ if (expectUnpinned) {
 } else {
 	assert.match(verifyOut, /VERIFIED — UNPINNED \(TOFU dev mode\)/, 'expected TOFU verified verdict');
 	assert.match(verifyOut, /dev_mode evidence \(dev=true\)/, 'expected the dev_mode warning');
-	assert.match(verifyOut, /lordx64\/cyberglm/, 'expected the model id');
+	assert.match(verifyOut, /adverserial\/cyberglm/, 'expected the model id');
 	assert.match(verifyOut, /adverserial-policy\/dev/, 'expected the policy id');
 }
 

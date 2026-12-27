@@ -9,11 +9,29 @@
         "apiKey": "{env:ADVERSERIAL_API_KEY}"
       },
       "models": {
-        "lordx64/cyberglm": {
-          "name": "CyberGLM — verified confidential runtime"
+        "adverserial/cyberglm": {
+          "name": "CyberGLM — verified confidential runtime",
+          "tool_call": true,
+          "modalities": { "input": ["text"], "output": ["text"] },
+          "limit": { "context": 1048576, "output": 65536 },
+          "cost": { "input": 2.1, "output": 6.6, "cache_read": 0.39 }
+        },
+        "adverserial/cyberkimi": {
+          "name": "CyberKimi — verified confidential runtime",
+          "tool_call": true,
+          "modalities": { "input": ["text"], "output": ["text"] },
+          "limit": { "context": 1048576, "output": 65536 },
+          "cost": { "input": 3.0, "output": 15.0, "cache_read": 0.3 }
+        },
+        "adverserial/cyberseek": {
+          "name": "CyberSeek — verified confidential runtime",
+          "tool_call": true,
+          "modalities": { "input": ["text"], "output": ["text"] },
+          "limit": { "context": 1048576, "output": 65536 },
+          "cost": { "input": 0.45, "output": 1.8, "cache_read": 0.015 }
         }
       }
     }
   },
-  "model": "adverserial/lordx64/cyberglm"
+  "model": "adverserial/adverserial/cyberglm"
 }

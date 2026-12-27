@@ -97,7 +97,7 @@ codex --profile confidential
 ```
 
 The profile uses the native Responses endpoint and disables OpenAI-account
-fallback for this model. It pins every request to `lordx64/cyberglm`; Codex
+fallback for this model. It pins every request to `adverserial/cyberglm`; Codex
 must not substitute an OpenAI model alias. The gateway preserves Responses
 function calls and function-call outputs, streams function-argument events,
 obtains a one-use billing entitlement, and requires the final runtime receipt
@@ -107,7 +107,7 @@ before a turn can complete.
 
 ```sh
 export ADVERSERIAL_API_URL='https://api.adverserial.ai/v1'             # default
-export ADVERSERIAL_MODEL='lordx64/cyberglm'                            # default
+export ADVERSERIAL_MODEL='adverserial/cyberglm'                            # default
 export ADVERSERIAL_RECEIPT_KEYS_FILE="$HOME/.config/adverserial/receipt-keys.json"
 export ADVERSERIAL_HARDWARE_VERIFIER_COMMAND='/absolute/path/to/adverserial-hardware-verify'
 ```

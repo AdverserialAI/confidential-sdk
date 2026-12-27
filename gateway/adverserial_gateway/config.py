@@ -26,6 +26,11 @@ CANONICAL_MODEL_CATALOG: tuple[dict[str, Any], ...] = (
         "output_modalities": ["text"],
         "supported_endpoints": ["/v1/chat/completions", "/v1/messages", "/v1/responses"],
         "supported_features": ["tools", "reasoning"],
+        "pricing": {
+            "prompt": "0.0000021",
+            "completion": "0.0000066",
+            "input_cache_read": "0.00000039",
+        },
     },
     {
         "id": "adverserial/cyberkimi",
@@ -39,6 +44,11 @@ CANONICAL_MODEL_CATALOG: tuple[dict[str, Any], ...] = (
         "output_modalities": ["text"],
         "supported_endpoints": ["/v1/chat/completions", "/v1/messages", "/v1/responses"],
         "supported_features": ["tools", "reasoning"],
+        "pricing": {
+            "prompt": "0.000003",
+            "completion": "0.000015",
+            "input_cache_read": "0.0000003",
+        },
     },
     {
         "id": "adverserial/cyberseek",
@@ -52,15 +62,14 @@ CANONICAL_MODEL_CATALOG: tuple[dict[str, Any], ...] = (
         "output_modalities": ["text"],
         "supported_endpoints": ["/v1/chat/completions", "/v1/messages", "/v1/responses"],
         "supported_features": ["tools", "reasoning"],
+        "pricing": {
+            "prompt": "0.00000045",
+            "completion": "0.0000018",
+            "input_cache_read": "0.000000015",
+        },
     },
 )
-CANONICAL_MODELS = frozenset({
-    "adverserial/cyberseek",
-    "adverserial/cyberglm",
-    "adverserial/cyberkimi",
-    "lordx64/cyberglm",
-    "lordx64/cyberkimi",
-})
+CANONICAL_MODELS = frozenset(entry["id"] for entry in CANONICAL_MODEL_CATALOG)
 
 
 class ConfigError(ValueError):
