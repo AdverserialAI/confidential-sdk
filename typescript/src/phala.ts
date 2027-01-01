@@ -57,7 +57,7 @@ const quoteReportData = (report: { asTd10: () => { reportData: Uint8Array } | nu
  */
 export const verifyPhalaTDXEvidence = async (
 	{ evidence, nonce, expectedTDXPolicy }: Parameters<HardwareEvidenceVerifier>[0],
-	pccsURL?: string
+	pccsOrOptions?: string | { pccsURL?: string; verifyQuote?: (quoteBytes: Uint8Array) => Promise<Awaited<ReturnType<typeof getCollateralAndVerify>>> }
 ) => {
 	const quoteHex = nonEmpty(evidence.tdx_quote);
 	const tlsSPKI = nonEmpty(evidence.tls_spki_der);
@@ -65,10 +65,13 @@ export const verifyPhalaTDXEvidence = async (
 	const ehbp = asRecord(evidence.ehbp);
 	const ehbpPublic = ehbp ? nonEmpty(ehbp.public_key) : null;
 	if (!quoteHex || !tlsSPKI || !receiptJWK || !ehbpPublic) {
-		throw new Error('The evidence is incomplete for Phala TDX report-data verification.');
+		throw new Error('The evidence is incomplete for TDX report-data verification.');
 	}
 
-	const verified = await getCollateralAndVerify(fromHex(quoteHex), pccsURL);
+	const pccsURL = typeof pccsOrOptions === 'string' ? pccsOrOptions : pccsOrOptions?.pccsURL;
+	const verifyQuote = typeof pccsOrOptions === 'object' && pccsOrOptions !== null ? pccsOrOptions.verifyQuote : undefined;
+	const quoteBytes = fromHex(quoteHex);
+	const verified = verifyQuote ? await verifyQuote(quoteBytes) : await getCollateralAndVerify(quoteBytes, pccsURL);
 	if (verified.status !== 'UpToDate') {
 		throw new Error(`Intel TDX verification did not reach UpToDate status: ${verified.status}.`);
 	}
@@ -103,9 +106,10 @@ export const createPhalaNVIDIAVerifier = (options: {
 	maxGPUEvidenceAgeMs?: number;
 	fetchImpl?: typeof fetch;
 	pccsURL?: string;
+	verifyQuote?: (quoteBytes: Uint8Array) => Promise<Awaited<ReturnType<typeof getCollateralAndVerify>>>;
 }): HardwareEvidenceVerifier =>
 	async input => {
-		const tdx = await verifyPhalaTDXEvidence(input, options.pccsURL);
+		const tdx = await verifyPhalaTDXEvidence(input, { pccsURL: options.pccsURL, verifyQuote: options.verifyQuote });
 		const gpu = await verifyNVIDIAEvidence(input.evidence, {
 			minimumGPUCount: options.minimumGPUCount,
 			maxAgeMs: options.maxGPUEvidenceAgeMs,
