@@ -32960,16 +32960,19 @@ ${pckCertChain}`;
   var quoteReportData = (report) => report.asTd10()?.reportData ?? report.asTd15()?.base.reportData ?? (() => {
     throw new Error("The verified quote is not a TDX quote.");
   })();
-  var verifyPhalaTDXEvidence = async ({ evidence, nonce, expectedTDXPolicy }, pccsURL) => {
+  var verifyPhalaTDXEvidence = async ({ evidence, nonce, expectedTDXPolicy }, pccsOrOptions) => {
     const quoteHex = nonEmpty(evidence.tdx_quote);
     const tlsSPKI = nonEmpty(evidence.tls_spki_der);
     const receiptJWK = asRecord2(evidence.receipt_pubkey_jwk);
     const ehbp = asRecord2(evidence.ehbp);
     const ehbpPublic = ehbp ? nonEmpty(ehbp.public_key) : null;
     if (!quoteHex || !tlsSPKI || !receiptJWK || !ehbpPublic) {
-      throw new Error("The evidence is incomplete for Phala TDX report-data verification.");
+      throw new Error("The evidence is incomplete for TDX report-data verification.");
     }
-    const verified = await (0, import_dcap_qvl.getCollateralAndVerify)(fromHex(quoteHex), pccsURL);
+    const pccsURL = typeof pccsOrOptions === "string" ? pccsOrOptions : pccsOrOptions?.pccsURL;
+    const verifyQuote = typeof pccsOrOptions === "object" && pccsOrOptions !== null ? pccsOrOptions.verifyQuote : void 0;
+    const quoteBytes = fromHex(quoteHex);
+    const verified = verifyQuote ? await verifyQuote(quoteBytes) : await (0, import_dcap_qvl.getCollateralAndVerify)(quoteBytes, pccsURL);
     if (verified.status !== "UpToDate") {
       throw new Error(`Intel TDX verification did not reach UpToDate status: ${verified.status}.`);
     }
@@ -32991,7 +32994,7 @@ ${pckCertChain}`;
     return { verified: true, verifier: "@phala/dcap-qvl@0.6.5+rtmr3-policy-v1", tee: "Intel TDX" };
   };
   var createPhalaNVIDIAVerifier = (options) => async (input) => {
-    const tdx = await verifyPhalaTDXEvidence(input, options.pccsURL);
+    const tdx = await verifyPhalaTDXEvidence(input, { pccsURL: options.pccsURL, verifyQuote: options.verifyQuote });
     const gpu = await verifyNVIDIAEvidence(input.evidence, {
       minimumGPUCount: options.minimumGPUCount,
       maxAgeMs: options.maxGPUEvidenceAgeMs,
